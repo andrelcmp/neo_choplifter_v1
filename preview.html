@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Helicopter Preview</title>
+    <style>
+        body {
+            background: #222;
+            color: #eee;
+            font-family: sans-serif;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        canvas {
+            background: #6495ED;
+            /* Same sky blue */
+            border: 4px solid #fff;
+            image-rendering: pixelated;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Helicopter Visual Preview</h1>
+    <p>Military Green Apache Style</p>
+    <canvas id="previewCanvas" width="400" height="300"></canvas>
+    <br>
+    <button onclick="toggleFacing()">Flip Direction</button>
+
+    <script src="js/entities/projectile.js"></script>
+    <script src="js/entities/helicopter.js"></script>
+
+    <script>
+        const canvas = document.getElementById('previewCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Mock Game Object
+        const mockGame = {
+            width: 400,
+            height: 300,
+            projectiles: [],
+            audio: {
+                playShoot: () => console.log('Pew!'),
+                playMissile: () => console.log('Whoosh!'),
+                updateRotor: () => { }
+            }
+        };
+
+        const heli = new Helicopter(mockGame, 200, 150);
+
+        // Override properties for preview
+        heli.tilt = 0;
+        heli.rotorAngle = 0;
+
+        let lastTime = 0;
+
+        function loop(timestamp) {
+            const dt = (timestamp - lastTime) / 1000;
+            lastTime = timestamp;
+
+            // Update rotation logic manually for visual consistency
+            heli.rotorAngle += dt * 10;
+
+            // Clear
+            ctx.fillStyle = '#6495ED';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Grid
+            ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+            ctx.beginPath();
+            ctx.moveTo(0, 150); ctx.lineTo(400, 150);
+            ctx.moveTo(200, 0); ctx.lineTo(200, 300);
+            ctx.stroke();
+
+            // Draw Heli (Scaled up for detail inspection)
+            ctx.save();
+            ctx.translate(200, 150);
+            ctx.scale(2, 2); // 2x Zoom
+            ctx.translate(-200, -150);
+
+            heli.draw(ctx);
+
+            ctx.restore();
+
+            requestAnimationFrame(loop);
+        }
+
+        function toggleFacing() {
+            heli.facing *= -1;
+        }
+
+        requestAnimationFrame(loop);
+
+    </script>
+</body>
+
+</html>
